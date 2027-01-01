@@ -22,7 +22,7 @@ let fails = 0; const check = (n, ok, x) => { if (!ok) fails++; console.log((ok ?
   await page.goto(base + '/index.html'); await page.waitForSelector('#f-name');
   await page.evaluate(() => localStorage.setItem('cw:student', JSON.stringify({ name: 'בודק', phone: '0500000001' })));
   let n = 0;
-  for (const w of ['w1', 'w2', 'w3']) {
+  for (const w of ['w1', 'w2', 'w3', 'w4']) {
     const ws = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', w + '.json'), 'utf8'));
     for (const t of ws.tasks) {
       const seed = async stages => page.evaluate((taskId, stages) => {

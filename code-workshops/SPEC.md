@@ -17,7 +17,7 @@ Data: every student action is POSTed to a Google Apps Script web app that writes
   `if`, `if-else`, `else if` chains, `return`, `static` methods with parameters, `Console.Write`,
   `Console.WriteLine`, `Console.ReadLine`, `int.Parse`, `double.Parse`, casts `(int)` `(double)`,
   `Math.Abs Max Min Pow Round Sqrt`, `Random rnd = new Random(); rnd.Next(a, b)`, string concatenation with `+`,
-  string `.Length`. (`while`/`for` exist in the language subset but are NOT taught yet - chapter 4.)
+  string `.Length`. `while` is used from workshop 4 on (chapter 4); `for` is not used in the workshops.
 - NOT allowed in any content (solutions, templates, hints): `+=` `-=` `*=` `/=` `%=`, the `?:` operator,
   `switch`, `do-while`, `break`, `continue`, string interpolation `$"..."`, `var`, `Equals`, LINQ, properties,
   top-level statements (always `class Program` + `static void Main()`), `Convert.*` (use `int.Parse`).
@@ -194,3 +194,14 @@ total = tests (60 x bestPassed/testsTotal) + planning (25: understand 8 [mc corr
 ## 5. Front-end files (agent: UI)
 `index.html`, `css/style.css`, `js/app.js`, `js/config.js` (`window.CW_CONFIG = { ENDPOINT: "", APP_KEY: "...", CLASS_LABEL: "...", VERSION: "1.0.0" }`).
 Images (may be missing - must degrade gracefully to CSS gradients): `img/hero.webp`, `img/w1.webp`, `img/w2.webp`, `img/w3.webp`.
+
+## 6. Workshop 4 - while loops (1.1.2027, v1.2.0)
+Taught between chapter 4 sessions 07 and 08. Goal: write a `while` program alone and choose the pattern alone.
+1. parsons - "שולחן המשחק": input filter + counter of wrong attempts. 2. fill - "יומן הצעדים": sentinel -1, count, sum, average with a zero guard.
+3. blank, OPTIONAL - "המקפיא": sentinel 999, maximum of (usually negative) values, flag.
+- New optional content keys: `task.optional` (badge), `task.image` (card picture + banner on the task page), `workshop.doneImage` (shown in the score panel once the score is ready),
+  `workshop.loopViz` (animated while-loop picture, `js/loopviz.js`), `workshop.scoring = { required: [ids], bonus: id, bonusMax }`.
+- Workshop score = round(average of the required tasks) + round(optional score x bonusMax / 100), at most 100; shown only after both required
+  tasks are submitted. The same rule is in the sheet tab "ציוני סדנה 4" (an approved score replaces the automatic one there).
+- In RTL prose a negative number is wrapped in LRM marks (U+200E); never put LRM inside code or hints that contain code.
+- Tests: `node tests/ui_w4.js`.

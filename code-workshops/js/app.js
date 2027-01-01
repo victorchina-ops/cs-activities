@@ -13,7 +13,7 @@
     { key: 'code', label: 'קוד', long: 'כתיבת הקוד', icon: 'code' },
     { key: 'reflect', label: 'רפלקציה', long: 'רפלקציה והגשה', icon: 'flag' }
   ];
-  var WORKSHOP_IDS = ['w1', 'w2', 'w3'];
+  var WORKSHOP_IDS = ['w1', 'w2', 'w3', 'w4'];
   var MODE_LABEL = { parsons: 'סידור שורות', fill: 'השלמת חסר', blank: 'דף ריק' };
 
   function qs(sel, root) { return (root || document).querySelector(sel); }
@@ -564,7 +564,7 @@
       h('div', { class: 'hero-copy' },
         h('span', { class: 'kicker' }, ico('sun'), 'מעבדת קוד בערבה'),
         h('h1', null, 'כותבים קוד שעובד - צעד אחר צעד'),
-        h('p', null, 'שלוש סדנאות, תשע משימות. בכל משימה עוברים מסלול של שישה שלבים: מבינים, מתכננים, חוזים תוצאות, בונים שלד, כותבים ומסכמים. התוכנית רצה כאן בדפדפן, ואפשר אפילו לצפות בה רצה שורה אחרי שורה.')));
+        h('p', null, 'ארבע סדנאות, שתים עשרה משימות. בכל משימה עוברים מסלול של שישה שלבים: מבינים, מתכננים, חוזים תוצאות, בונים שלד, כותבים ומסכמים. התוכנית רצה כאן בדפדפן, ואפשר אפילו לצפות בה רצה שורה אחרי שורה.')));
     wrap.appendChild(hero);
 
     var map = h('ol', { class: 'process', 'aria-label': 'ששת שלבי המשימה' });
@@ -603,7 +603,7 @@
     (ws.tasks || []).forEach(function (t) {
       var T = getTask(t.id);
       list.appendChild(h('li', null, h('a', { href: '#' + t.id },
-        h('span', { class: 'tt' }, t.title), dots(T, true),
+        h('span', { class: 'tt' }, t.title, t.optional ? h('span', { class: 'opt-badge' }, 'רשות') : null), dots(T, true),
         T.submitted ? h('span', { class: 'sc', title: 'ציון אוטומטי' }, (T.score && T.score.total != null ? T.score.total : '')) : null)));
     });
     body.appendChild(list);
@@ -625,6 +625,7 @@
         h('h1', null, ws.title), h('p', { class: 'sub' }, ws.subtitle || ''),
         h('p', null, ws.intro || ''),
         h('ul', { class: 'chips light' }, (ws.concepts || []).map(function (c) { return h('li', null, c); })))));
+    if (ws.loopViz && window.CWLoopViz) { var viz = window.CWLoopViz.create(); wrap.appendChild(viz.el); S.dispose.push(viz.dispose); }
     wrap.appendChild(h('p', { class: 'order-note' }, ico('info'), 'כל המשימות פתוחות, אבל מומלץ להתקדם לפי הסדר: מסידור שורות, דרך השלמת חסר, ועד כתיבה מאפס.'));
     var grid = h('div', { class: 'task-grid' });
     (ws.tasks || []).forEach(function (t, i) {
@@ -632,7 +633,9 @@
       var n = doneCount(T);
       var label = T.submitted ? 'הוגש' : (n === 0 ? 'התחלה' : 'המשך');
       grid.appendChild(h('article', { class: 'task-card' },
+        t.image ? media(t.image, 'tc-media') : null,
         h('div', { class: 'tc-top' }, h('span', { class: 'tc-num' }, String(i + 1)), h('span', { class: 'mode-badge ' + t.mode }, MODE_LABEL[t.mode] || t.mode),
+          t.optional ? h('span', { class: 'opt-badge' }, 'רשות') : null,
           i === 0 ? h('span', { class: 'rec' }, 'מומלץ להתחיל כאן') : null),
         h('h3', null, t.title),
         h('p', { class: 'muted clamp' }, t.story || ''),
@@ -641,7 +644,30 @@
         h('a', { class: 'btn primary', href: '#' + t.id }, ico('arrowL'), h('span', null, label))));
     });
     wrap.appendChild(grid);
+    if (ws.scoring) wrap.appendChild(scorePanel(ws));
     main.appendChild(wrap);
+  }
+
+  /* Workshop score (only when the content declares ws.scoring): average of the required tasks plus a small bonus for
+   * the optional one. The teacher's sheet tab uses the same rule; keep both in step with workshopScore. */
+  function workshopScore(ws) {
+    var rule = ws.scoring, sum = 0, missing = 0;
+    var scoreOf = function (id) { var T = getTask(id); return T.submitted && T.score && T.score.total != null ? T.score.total : null; };
+    rule.required.forEach(function (id) { var v = scoreOf(id); if (v === null) missing++; else sum += v; });
+    var extra = rule.bonus ? scoreOf(rule.bonus) : null;
+    var bonus = extra === null ? 0 : Math.round(extra * rule.bonusMax / 100);
+    return { missing: missing, bonus: bonus, total: missing ? null : Math.min(100, Math.round(sum / rule.required.length) + bonus) };
+  }
+  function scorePanel(ws) {
+    var r = workshopScore(ws);
+    return h('section', { class: 'score-panel' + (r.total === null ? '' : ' ready'), 'aria-label': 'ציון הסדנה' },
+      r.total !== null && ws.doneImage ? media(ws.doneImage, 'sp-media') : null,
+      h('span', { class: 'sp-num' }, r.total === null ? ico('star') : String(r.total)),
+      h('div', null, h('h3', null, r.total === null ? 'ציון הסדנה' : 'ציון הסדנה (לפני אישור המורה)'),
+        h('p', null, r.total === null
+          ? 'הציון יופיע כאן אחרי שתגישו את שתי משימות החובה. נשארו להגשה: ' + r.missing + '.'
+          : 'ממוצע שתי משימות החובה' + (r.bonus ? ', ועוד בונוס של ' + r.bonus + ' נקודות על משימת הרשות.' : '.')),
+        h('p', { class: 'muted small' }, 'משימת הרשות יכולה להוסיף עד ' + ws.scoring.bonusMax + ' נקודות (עד 100), והיא אף פעם לא מורידה.')));
   }
   function crumbs(parts) {
     var ol = h('ol', { class: 'crumbs', 'aria-label': 'נתיב' });
@@ -691,8 +717,10 @@
 
     var wrap = h('div', { class: 'wrap task-wrap' });
     wrap.appendChild(crumbs([['דף הבית', '#home'], [ws.title, '#' + ws.id], [task.title]]));
+    if (task.image) wrap.appendChild(media(task.image, 'task-banner' + (idx === 0 ? ' tall' : '')));
     wrap.appendChild(h('div', { class: 'task-head' },
-      h('h1', null, task.title), h('span', { class: 'mode-badge ' + task.mode }, MODE_LABEL[task.mode] || task.mode)));
+      h('h1', null, task.title), h('span', { class: 'mode-badge ' + task.mode }, MODE_LABEL[task.mode] || task.mode),
+      task.optional ? h('span', { class: 'opt-badge' }, 'רשות') : null));
     wrap.appendChild(buildStepper(ctx));
     wrap.appendChild(buildStory(task));
     var host = h('section', { class: 'stage stage-' + stage.key, 'aria-labelledby': 'stage-h' });
@@ -1382,7 +1410,7 @@
         else if (res.status === 'compile_error') { con.setStatus(errorList('שגיאות בקוד - התוכנית לא רצה:', errs)); ed.markErrors(errLines(errs)); }
         else if (res.status === 'runtime_error') { con.setStatus(errorList('התוכנית נעצרה בגלל שגיאה:', errs)); ed.markErrors(errLines(errs)); }
         else if (res.status === 'timeout') con.setStatus(errorList('התוכנית רצה יותר מדי זמן:', [{ message: 'אולי יש לולאה אינסופית, או שהתוכנית ארוכה מדי.' }]));
-        else if (res.status === 'input_exhausted') con.setStatus(errorList('התוכנית ביקשה עוד קלט:', [{ message: 'נגמרו ערכי הקלט.' }]));
+        else if (res.status === 'input_exhausted') con.setStatus(errorList('התוכנית ביקשה עוד קלט:', [{ message: 'נגמרו ערכי הקלט.' + (/\bwhile\b/.test(src) ? ' אולי הלולאה לא נעצרה בזמן - בדקו את התנאי שלה.' : '') }]));
         CWSync.run({ workshop: ctx.ws.id, task: task.id, stage: 'code', hintsUsed: T.hints, code: src,
           payload: { status: res.status, errCode: errs[0] && errs[0].code || '', errLine: errs[0] && errs[0].line || 0 } });
       });

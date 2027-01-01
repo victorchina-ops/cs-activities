@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validator for code-workshops content (w1.json, w2.json, w3.json). Usage: python3 validate_content.py [--fast]"""
+"""Validator for code-workshops content (w1.json ... w4.json). Usage: python3 validate_content.py [--fast]"""
 import json, os, re, sys, subprocess, tempfile, difflib
 from concurrent.futures import ThreadPoolExecutor
 
@@ -224,7 +224,7 @@ def check_task(wid, t, jobs):
 def main():
     all_text = ""
     workshops = []
-    for w in ("w1", "w2", "w3"):
+    for w in ("w1", "w2", "w3", "w4"):
         path = os.path.join(HERE, w + ".json")
         raw = open(path, encoding="utf-8").read()
         all_text += raw
